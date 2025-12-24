@@ -1,0 +1,220 @@
+{% extends "base.html" %} {% block title %}Register Admin - RBAC System{%
+endblock %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="card-title text-center mb-4">Register Admin</h2>
+
+        <form method="post" id="registerForm" novalidate>
+          <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="name"
+              name="name"
+              placeholder="Enter your name"
+              required
+            />
+            <div class="invalid-feedback" id="nameError"></div>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              placeholder="Enter your email"
+              required
+            />
+            <div class="invalid-feedback" id="emailError"></div>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              placeholder="Enter password"
+              required
+            />
+            <div class="invalid-feedback" id="passwordError"></div>
+            <div class="form-text" id="passwordRequirements">
+              <strong>Password must contain:</strong>
+              <ul class="mb-0 mt-1">
+                <li id="req-length" class="text-danger">
+                  Minimum 8 characters
+                </li>
+                <li id="req-uppercase" class="text-danger">
+                  At least 1 uppercase letter
+                </li>
+                <li id="req-lowercase" class="text-danger">
+                  At least 1 lowercase letter
+                </li>
+                <li id="req-digit" class="text-danger">At least 1 digit</li>
+                <li id="req-symbol" class="text-danger">At least 1 symbol</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="confirm_password" class="form-label"
+              >Confirm Password</label
+            >
+            <input
+              type="password"
+              class="form-control"
+              id="confirm_password"
+              name="confirm_password"
+              placeholder="Confirm password"
+              required
+            />
+            <div class="invalid-feedback" id="confirmPasswordError"></div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-success">Register</button>
+          </div>
+        </form>
+
+        <div class="text-center mt-3">
+          <a
+            href="{{ url_for('auth.login_role', role='admin') }}"
+            class="text-decoration-none"
+            >← Back to Admin Login</a
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document
+    .getElementById("registerForm")
+    .addEventListener("submit", function (e) {
+      e.preventDefault();
+      let isValid = true;
+
+      const name = document.getElementById("name");
+      const email = document.getElementById("email");
+      const password = document.getElementById("password");
+      const confirmPassword = document.getElementById("confirm_password");
+
+      // Clear previous errors
+      [name, email, password, confirmPassword].forEach((input) =>
+        input.classList.remove("is-invalid")
+      );
+      document
+        .querySelectorAll(".invalid-feedback")
+        .forEach((el) => (el.textContent = ""));
+
+      // Validate Name
+      if (!name.value.trim()) {
+        name.classList.add("is-invalid");
+        document.getElementById("nameError").textContent =
+          "Please enter your name";
+        isValid = false;
+      }
+
+      // Validate Email
+      if (!email.value.trim()) {
+        email.classList.add("is-invalid");
+        document.getElementById("emailError").textContent =
+          "Please enter your email address";
+        isValid = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+        email.classList.add("is-invalid");
+        document.getElementById("emailError").textContent =
+          "Please enter a valid email address";
+        isValid = false;
+      }
+
+      // Validate Password
+      if (!password.value) {
+        password.classList.add("is-invalid");
+        document.getElementById("passwordError").textContent =
+          "Please enter a password";
+        isValid = false;
+      } else if (!validatePassword(password.value)) {
+        password.classList.add("is-invalid");
+        document.getElementById("passwordError").textContent =
+          "Password does not meet all requirements";
+        isValid = false;
+      }
+
+      // Validate Confirm Password
+      if (!confirmPassword.value) {
+        confirmPassword.classList.add("is-invalid");
+        document.getElementById("confirmPasswordError").textContent =
+          "Please confirm your password";
+        isValid = false;
+      } else if (password.value !== confirmPassword.value) {
+        confirmPassword.classList.add("is-invalid");
+        document.getElementById("confirmPasswordError").textContent =
+          "Passwords do not match";
+        isValid = false;
+      }
+
+      if (isValid) {
+        this.submit();
+      }
+    });
+
+  function validatePassword(password) {
+    const requirements = {
+      length: password.length >= 8,
+      uppercase: /[A-Z]/.test(password),
+      lowercase: /[a-z]/.test(password),
+      digit: /[0-9]/.test(password),
+      symbol: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
+    };
+
+    // Update requirement indicators
+    document.getElementById("req-length").className = requirements.length
+      ? "text-success"
+      : "text-danger";
+    document.getElementById("req-uppercase").className = requirements.uppercase
+      ? "text-success"
+      : "text-danger";
+    document.getElementById("req-lowercase").className = requirements.lowercase
+      ? "text-success"
+      : "text-danger";
+    document.getElementById("req-digit").className = requirements.digit
+      ? "text-success"
+      : "text-danger";
+    document.getElementById("req-symbol").className = requirements.symbol
+      ? "text-success"
+      : "text-danger";
+
+    return Object.values(requirements).every((req) => req === true);
+  }
+
+  document.getElementById("password").addEventListener("input", function () {
+    if (this.value.length > 0) {
+      validatePassword(this.value);
+    }
+  });
+
+  document
+    .getElementById("confirm_password")
+    .addEventListener("input", function () {
+      const password = document.getElementById("password");
+      if (password.value && this.value) {
+        if (password.value !== this.value) {
+          this.classList.add("is-invalid");
+          document.getElementById("confirmPasswordError").textContent =
+            "Passwords do not match";
+        } else {
+          this.classList.remove("is-invalid");
+          document.getElementById("confirmPasswordError").textContent = "";
+        }
+      }
+    });
+</script>
+{% endblock %}

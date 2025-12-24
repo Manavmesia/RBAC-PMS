@@ -1,0 +1,103 @@
+{% extends "base.html" %} {% block title %}{% if role %}{{ role }} Login{% else
+%}Login{% endif %} - RBAC System{% endblock %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="card-title text-center mb-4">
+          {% if role %}{{ role }} Login{% else %}Login{% endif %}
+        </h2>
+
+        <form method="post" id="loginForm" novalidate>
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              placeholder="Enter your email"
+              required
+            />
+            <div class="invalid-feedback" id="emailError"></div>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              placeholder="Enter your password"
+              required
+            />
+            <div class="invalid-feedback" id="passwordError"></div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary">Login</button>
+          </div>
+        </form>
+
+        {% if show_register and role == "ADMIN" %}
+        <div class="text-center mt-3">
+          <p class="text-muted">Admin not registered yet?</p>
+          <a
+            href="{{ url_for('auth.register_admin') }}"
+            class="btn btn-success btn-sm"
+            >Register Admin</a
+          >
+        </div>
+        {% endif %}
+
+        <div class="text-center mt-3">
+          <a href="{{ url_for('auth.roles') }}" class="text-decoration-none"
+            >← Back to Roles</a
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    let isValid = true;
+
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    const emailError = document.getElementById("emailError");
+    const passwordError = document.getElementById("passwordError");
+
+    // Clear previous errors
+    email.classList.remove("is-invalid");
+    password.classList.remove("is-invalid");
+    emailError.textContent = "";
+    passwordError.textContent = "";
+
+    // Validate Email
+    if (!email.value.trim()) {
+      email.classList.add("is-invalid");
+      emailError.textContent = "Please enter your email address";
+      isValid = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+      email.classList.add("is-invalid");
+      emailError.textContent = "Please enter a valid email address";
+      isValid = false;
+    }
+
+    // Validate Password
+    if (!password.value) {
+      password.classList.add("is-invalid");
+      passwordError.textContent = "Please enter your password";
+      isValid = false;
+    }
+
+    if (isValid) {
+      this.submit();
+    }
+  });
+</script>
+{% endblock %}

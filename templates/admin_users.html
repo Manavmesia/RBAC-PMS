@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - RBAC System{% endblock %}
+
+{% block content %}
+{% set specializations = [
+    ("FRONTEND", "Front-end Developer"),
+    ("BACKEND", "Back-end Developer"),
+    ("UIUX", "UI/UX Developer"),
+    ("MOBILE", "Mobile App Developer"),
+    ("ODOO", "Odoo Developer")
+] %}
+
+<div class="card">
+    <h2>All Users</h2>
+    <form method="get" action="{{ url_for('admin.users') }}" style="margin-bottom: 12px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+            <label for="role_filter" style="font-size:13px; color:#555;">Role filter</label><br>
+            <select name="role" id="role_filter">
+                <option value="ALL" {% if filter_role == 'ALL' %}selected{% endif %}>All</option>
+                <option value="ADMIN" {% if filter_role == 'ADMIN' %}selected{% endif %}>Admins</option>
+                <option value="MANAGER" {% if filter_role == 'MANAGER' %}selected{% endif %}>Managers</option>
+                <option value="DEVELOPER" {% if filter_role == 'DEVELOPER' %}selected{% endif %}>Developers</option>
+            </select>
+        </div>
+        <div>
+            <label for="sort" style="font-size:13px; color:#555;">Sort by</label><br>
+            <select name="sort" id="sort">
+                <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Name (A→Z)</option>
+                <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>Name (Z→A)</option>
+                <option value="created_desc" {% if sort == 'created_desc' %}selected{% endif %}>Created (newest)</option>
+                <option value="created_asc" {% if sort == 'created_asc' %}selected{% endif %}>Created (oldest)</option>
+            </select>
+        </div>
+        <div style="margin-top: 18px;">
+            <button type="submit" class="primary">Apply</button>
+        </div>
+    </form>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Specialization</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+                <tr>
+                    <td>{{ u.name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.role }}</td>
+                    <td>{{ u.role_specialization or '—' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Create User</h2>
+    <form method="post" action="{{ url_for('admin.create_user') }}">
+        <div>
+            <input name="name" placeholder="Name" required>
+        </div>
+        <div>
+            <input name="email" type="email" placeholder="Email" required>
+        </div>
+        <div>
+            <input name="password" type="password" placeholder="Password" required>
+        </div>
+        <div>
+            <select name="role" id="new_user_role" required>
+                <option value="" disabled selected>Select role</option>
+                <option value="MANAGER">MANAGER</option>
+                <option value="DEVELOPER">DEVELOPER</option>
+            </select>
+        </div>
+
+        <div id="specializationWrapper" style="margin-top:8px;">
+            <label for="role_specialization" style="font-size:13px; color:#555;">Specialization</label><br>
+            <select name="role_specialization" id="role_specialization" required>
+                <option value="" disabled selected>Select specialization</option>
+                {% for val,label in specializations %}
+                    <option value="{{ val }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="initialDeveloperWrapper" style="display:none; margin-top:8px;">
+            <label for="initial_developer_id" style="font-size:13px; color:#555;">Assign developer to this manager (optional)</label><br>
+            {% if available_developers %}
+                <select name="initial_developer_id" id="initial_developer_id">
+                    <option value="" selected>No initial assignment</option>
+                    {% for d in available_developers %}
+                        <option value="{{ d.id }}">{{ d.name }} ({{ d.email }}) - {{ d.role_specialization or 'Not set' }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+                <p style="font-size:13px; color:#777; margin:4px 0 0 0;">No unassigned developers available.</p>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="primary" style="margin-top:10px;">Create User</button>
+    </form>
+
+    <script>
+        const roleSelect = document.getElementById('new_user_role');
+        const initialDevWrapper = document.getElementById('initialDeveloperWrapper');
+            const specializationWrapper = document.getElementById('specializationWrapper');
+        if (roleSelect && initialDevWrapper) {
+            roleSelect.addEventListener('change', function () {
+                    if (this.value === 'MANAGER') {
+                    initialDevWrapper.style.display = 'block';
+                } else {
+                    initialDevWrapper.style.display = 'none';
+                    const devSelect = document.getElementById('initial_developer_id');
+                    if (devSelect) {
+                        devSelect.value = '';
+                    }
+                }
+                    // specialization is required for both roles; keep visible but could add more logic if needed
+            });
+        }
+    </script>
+</div>
+
+<div class="card">
+    <h2>Assign Developer to Manager</h2>
+    {% if managers and developers %}
+        <form method="post" action="{{ url_for('admin.assign') }}">
+            <div>
+                <label for="manager_id">Manager</label><br>
+                <select name="manager_id" id="manager_id" required>
+                    <option value="" disabled selected>Select manager</option>
+                    {% for m in managers %}
+                        <option value="{{ m.id }}">{{ m.name }} ({{ m.email }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="margin-top:8px;">
+                <label for="developer_id">Developer</label><br>
+                <select name="developer_id" id="developer_id" required>
+                    <option value="" disabled selected>Select developer</option>
+                    {% for d in developers %}
+                        <option value="{{ d.id }}">{{ d.name }} ({{ d.email }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="primary" style="margin-top:10px;">Assign</button>
+        </form>
+    {% else %}
+        <p>You need at least one manager and one developer user to create assignments.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Current Assignments</h2>
+    {% if assignments %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Manager</th>
+                    <th>Developer</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in assignments %}
+                    {% set m = manager_lookup.get(a.manager_id) %}
+                    {% set d = developer_lookup.get(a.developer_id) %}
+                    {% if m and d %}
+                        <tr>
+                            <td>{{ m.name }} ({{ m.email }}) - {{ m.role_specialization or 'Not set' }}</td>
+                            <td>{{ d.name }} ({{ d.email }}) - {{ d.role_specialization or 'Not set' }}</td>
+                            <td>
+                                <form method="post" action="{{ url_for('admin.unassign', assignment_id=a.id) }}">
+                                    <button type="submit" class="primary">Unassign</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No assignments yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

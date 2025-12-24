@@ -1,0 +1,63 @@
+{% extends "base.html" %} {% block title %}Dashboard - RBAC System{% endblock %}
+{% block content %}
+<div class="dashboard-card text-white mb-4">
+  <h2 class="mb-3">Welcome, {{ current_user.name }}!</h2>
+  <p class="mb-0">Role: {{ current_user.role }}</p>
+</div>
+
+{% if developers %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="mb-0">
+      {% if current_user.role == 'ADMIN' %}All Developers{% else %}Your Assigned
+      Developers{% endif %}
+    </h3>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            {% if current_user.role_specialization %}
+            <th>Specialization</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in developers %}
+          <tr>
+            <td>{{ d.name }}</td>
+            <td>{{ d.email }}</td>
+            {% if current_user.role_specialization %}
+            <td>{{ d.role_specialization or 'N/A' }}</td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %} {% if current_user.role == 'MANAGER' %}
+<div class="card">
+  <div class="card-body text-center">
+    <h4 class="text-muted">No Developers Assigned</h4>
+    <p>
+      You don't have any developers assigned yet. Contact an admin to assign
+      developers to you.
+    </p>
+  </div>
+</div>
+{% endif %} {% endif %} {% if current_user.role == 'DEVELOPER' %}
+<div class="card">
+  <div class="card-body text-center">
+    <h4 class="text-muted">Developer Dashboard</h4>
+    <p>
+      Welcome to your dashboard. Your manager will assign tasks and provide
+      guidance.
+    </p>
+  </div>
+</div>
+{% endif %} {% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %} {% block title %}Settings - RBAC System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Settings</h2>
+  <button id="edit-btn" class="btn btn-secondary" onclick="enableEditing()">
+    Edit Profile
+  </button>
+  <form method="POST" id="settings-form">
+    <div class="form-group">
+      <label for="name">Name:</label>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        value="{{ current_user.name }}"
+        required
+        readonly
+      />
+    </div>
+    <div class="form-group">
+      <label for="email">Email:</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        value="{{ current_user.email }}"
+        required
+        readonly
+      />
+    </div>
+    <div class="form-group">
+      <label for="password">New Password:</label>
+      <input type="password" id="password" name="password" readonly />
+    </div>
+    <div class="form-group">
+      <label for="confirm_password">Confirm New Password:</label>
+      <input
+        type="password"
+        id="confirm_password"
+        name="confirm_password"
+        readonly
+      />
+    </div>
+    <button
+      type="submit"
+      class="btn btn-primary"
+      id="submit-btn"
+      style="display: none"
+    >
+      Update Settings
+    </button>
+  </form>
+</div>
+<script>
+  function enableEditing() {
+    document.getElementById("name").removeAttribute("readonly");
+    document.getElementById("email").removeAttribute("readonly");
+    document.getElementById("password").removeAttribute("readonly");
+    document.getElementById("confirm_password").removeAttribute("readonly");
+    document.getElementById("submit-btn").style.display = "inline-block";
+    document.getElementById("edit-btn").style.display = "none";
+  }
+</script>
+{% endblock %}

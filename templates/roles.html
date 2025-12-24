@@ -1,0 +1,46 @@
+{% extends "base.html" %} {% block title %}Role Selection - RBAC System{%
+endblock %} {% block content %}
+<div class="text-center mb-5">
+  <h1 class="display-4 mb-4">Role-Based Access Control System</h1>
+  <p class="lead text-muted">Select your role to continue</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-4 mb-4">
+    <a
+      href="{{ url_for('auth.login_role', role='admin') }}"
+      class="text-decoration-none"
+    >
+      <div class="role-card card h-100">
+        <div class="card-body d-flex flex-column justify-content-center">
+          <h3 class="card-title text-primary">ADMIN</h3>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4 mb-4">
+    <a
+      href="{{ url_for('auth.login_role', role='manager') }}"
+      class="text-decoration-none"
+    >
+      <div class="role-card card h-100">
+        <div class="card-body d-flex flex-column justify-content-center">
+          <h3 class="card-title text-success">MANAGER</h3>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4 mb-4">
+    <a
+      href="{{ url_for('auth.login_role', role='developer') }}"
+      class="text-decoration-none"
+    >
+      <div class="role-card card h-100">
+        <div class="card-body d-flex flex-column justify-content-center">
+          <h3 class="card-title text-info">DEVELOPER</h3>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}
